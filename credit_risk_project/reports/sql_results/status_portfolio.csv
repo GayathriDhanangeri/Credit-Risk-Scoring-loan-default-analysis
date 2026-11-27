@@ -1,0 +1,4 @@
+loan_status,loans,exposure,avg_loan_size
+Current,11068,188564900.0,17037.0
+Fully Paid,10759,184567100.0,17155.0
+Charged Off,2143,38341400.0,17891.0

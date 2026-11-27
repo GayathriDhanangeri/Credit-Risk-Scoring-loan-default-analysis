@@ -1,0 +1,6 @@
+risk_band,sort_order,pd_from,pd_to
+A - Very Low,1,0.0,0.04
+B - Low,2,0.04,0.07
+C - Medium,3,0.07,0.12
+D - High,4,0.12,0.2
+E - Very High,5,0.2,1.01

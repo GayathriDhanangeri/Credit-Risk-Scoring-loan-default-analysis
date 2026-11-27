@@ -1,0 +1,19 @@
+purpose,term_label,loans,default_rate
+car,36 months,887,0.0733
+car,60 months,322,0.0784
+credit_card,36 months,3743,0.0624
+credit_card,60 months,1466,0.1058
+debt_consolidation,36 months,6450,0.0662
+debt_consolidation,60 months,2581,0.1035
+home_improvement,36 months,1571,0.0441
+home_improvement,60 months,643,0.0783
+major_purchase,36 months,1033,0.0614
+major_purchase,60 months,434,0.0781
+medical,36 months,677,0.094
+medical,60 months,273,0.1596
+other,36 months,1045,0.058
+other,60 months,384,0.135
+small_business,36 months,1262,0.0878
+small_business,60 months,477,0.1403
+vacation,36 months,515,0.0957
+vacation,60 months,207,0.0872

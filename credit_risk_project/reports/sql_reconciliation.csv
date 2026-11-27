@@ -1,0 +1,7 @@
+check,sql_value,python_value,match
+total loans,23970.0,23970.0,True
+total exposure,411473400.0,411473400.0,True
+labelled loans,19303.0,19303.0,True
+defaults,1495.0,1495.0,True
+purpose loans (all match),23970.0,23970.0,True
+purpose exposure by group match,1.0,1.0,True

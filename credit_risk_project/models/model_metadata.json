@@ -1,0 +1,46 @@
+{
+  "model": "Logistic Regression",
+  "features": [
+    "loan_amount",
+    "term_months",
+    "interest_rate",
+    "annual_income",
+    "dti",
+    "credit_score",
+    "credit_history_years",
+    "employment_length_years",
+    "loan_to_income",
+    "purpose",
+    "home_ownership"
+  ],
+  "threshold": 0.18000000000000002,
+  "target": "default_24m: charged off within 24 months of issue",
+  "train_period": "issue <= 2019-12-31 (tuned on 2019; fit on 2017-2018 for tuning)",
+  "test_period": "2020 issue cohort",
+  "cost_assumptions": {
+    "false_approval_loss_share": 0.5,
+    "false_decline_margin_share": 0.1
+  },
+  "risk_bands": {
+    "A - Very Low": [
+      0,
+      0.04
+    ],
+    "B - Low": [
+      0.04,
+      0.07
+    ],
+    "C - Medium": [
+      0.07,
+      0.12
+    ],
+    "D - High": [
+      0.12,
+      0.2
+    ],
+    "E - Very High": [
+      0.2,
+      1.01
+    ]
+  }
+}

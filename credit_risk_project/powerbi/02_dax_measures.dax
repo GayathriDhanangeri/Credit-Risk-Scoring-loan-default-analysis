@@ -1,0 +1,60 @@
+// =====================================================================================
+// DAX MEASURES — create a blank table "_Measures" (Home > Enter data) and add these measures to it.
+// Model: fact_loans[issue_date] -> dim_date[Date] (many-to-one) ; fact_loans[purpose] -> dim_purpose[purpose] ;
+//        fact_loans[risk_band] -> dim_risk_band[risk_band]. Sort dim_date[MonthName] by MonthNumber,
+//        and fact_loans[risk_band] by dim_risk_band[sort_order]. Mark dim_date as Date table.
+// =====================================================================================
+
+// ---------- Volume & exposure ----------
+Loan Count           = COUNTROWS ( fact_loans )
+Total Exposure       = SUM ( fact_loans[loan_amount] )
+Avg Loan Size        = DIVIDE ( [Total Exposure], [Loan Count] )
+Avg Interest Rate    = AVERAGE ( fact_loans[interest_rate] )
+Active Exposure      = CALCULATE ( [Total Exposure], fact_loans[loan_status] = "Current" )
+Exposure Share %     = DIVIDE ( [Total Exposure], CALCULATE ( [Total Exposure], ALLSELECTED ( fact_loans ) ) )
+
+// ---------- Default (24-month outcome; only seasoned loans have a label) ----------
+Labelled Loans       = CALCULATE ( COUNTROWS ( fact_loans ), NOT ISBLANK ( fact_loans[is_default] ) )
+Defaulted Loans      = CALCULATE ( SUM ( fact_loans[is_default] ) )
+Default Rate         = DIVIDE ( [Defaulted Loans], [Labelled Loans] )
+Defaulted Exposure   = CALCULATE ( SUMX ( fact_loans, fact_loans[loan_amount] * fact_loans[is_default] ) )
+Default Rate (Exposure-Weighted) =
+    DIVIDE ( [Defaulted Exposure],
+             CALCULATE ( [Total Exposure], NOT ISBLANK ( fact_loans[is_default] ) ) )
+Portfolio Default Rate =
+    CALCULATE ( [Default Rate], REMOVEFILTERS ( fact_loans ), REMOVEFILTERS ( dim_purpose ), REMOVEFILTERS ( dim_risk_band ) )
+Default Rate vs Portfolio (pp) = ( [Default Rate] - [Portfolio Default Rate] ) * 100
+Elevated Risk Flag =
+    IF ( [Labelled Loans] >= 200 && [Default Rate] > [Portfolio Default Rate] * 1.25, "Elevated", "In range" )
+
+// ---------- Time intelligence ----------
+Default Rate PY =
+    CALCULATE ( [Default Rate], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+Default Rate YoY (pp) = ( [Default Rate] - [Default Rate PY] ) * 100
+Exposure YTD = TOTALYTD ( [Total Exposure], dim_date[Date] )
+Exposure MoM % =
+    VAR cur = [Total Exposure]
+    VAR prev = CALCULATE ( [Total Exposure], DATEADD ( dim_date[Date], -1, MONTH ) )
+    RETURN DIVIDE ( cur - prev, prev )
+
+// ---------- Model outputs (estimates, not certainties) ----------
+Avg Predicted PD     = AVERAGE ( fact_loans[pd_score] )
+Expected Loss (Est.) = SUMX ( fact_loans, fact_loans[pd_score] * fact_loans[loan_amount] * 0.5 )   // 0.5 = loss-on-default assumption
+Predicted Decline Rate = DIVIDE ( SUM ( fact_loans[predicted_decline] ), [Loan Count] )
+Calibration Gap (pp) = ( [Avg Predicted PD] - [Default Rate] ) * 100     // + = model over-predicts
+High Risk Share % =
+    DIVIDE ( CALCULATE ( [Loan Count], fact_loans[risk_band] IN { "D - High", "E - Very High" } ), [Loan Count] )
+
+// ---------- Threshold what-if (create parameter: Modeling > New parameter > Numeric range 0.05–0.60, step 0.025, name "Threshold") ----------
+Selected Threshold   = SELECTEDVALUE ( 'Threshold'[Threshold Value], 0.18 )
+Declines @ Threshold = CALCULATE ( COUNTROWS ( fact_loans ), fact_loans[pd_score] >= [Selected Threshold] )
+Approval Rate @ Threshold = 1 - DIVIDE ( [Declines @ Threshold], [Loan Count] )
+False Approvals @ Threshold =
+    CALCULATE ( COUNTROWS ( fact_loans ), fact_loans[pd_score] < [Selected Threshold], fact_loans[is_default] = 1 )
+False Declines @ Threshold =
+    CALCULATE ( COUNTROWS ( fact_loans ), fact_loans[pd_score] >= [Selected Threshold], fact_loans[is_default] = 0 )
+Recall @ Threshold =
+    DIVIDE ( CALCULATE ( COUNTROWS ( fact_loans ), fact_loans[pd_score] >= [Selected Threshold], fact_loans[is_default] = 1 ), [Defaulted Loans] )
+
+// ---------- Titles / tooltips ----------
+Report Subtitle = "Default = charged off within 24 months of issue. Rates use seasoned loans only (issue <= Dec 2020). Model scores are estimates."

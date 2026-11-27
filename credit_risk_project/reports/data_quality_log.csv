@@ -1,0 +1,17 @@
+step,records,action
+Raw rows,24240,loaded
+Inconsistent 'purpose' labels,402,"trim / lower-case / underscore, mapped to canonical"
+Inconsistent 'loan_status' labels,153,"trim / lower-case / underscore, mapped to canonical"
+Inconsistent 'home_ownership' labels,0,"trim / lower-case / underscore, mapped to canonical"
+Exact duplicate rows,240,dropped
+Duplicate loan_id (non-exact),0,dropped
+Invalid issue_date,30,dropped (cannot assign vintage)
+Impossible dti,40,set to NaN (imputed inside the model pipeline)
+Impossible annual_income,25,set to NaN (imputed inside the model pipeline)
+Impossible credit_score,20,set to NaN (imputed inside the model pipeline)
+Missing annual_income (after rules),384,flag column added; median-imputed on train only
+Missing credit_history_years (after rules),240,flag column added; median-imputed on train only
+Missing employment_length_years (after rules),1199,flag column added; median-imputed on train only
+Missing dti (after rules),40,flag column added; median-imputed on train only
+Missing credit_score (after rules),20,flag column added; median-imputed on train only
+Clean rows,23970,final

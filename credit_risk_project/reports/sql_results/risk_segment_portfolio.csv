@@ -1,0 +1,6 @@
+risk_band,loans,exposure,avg_predicted_pd,observed_default_rate
+A - Very Low,8441,135279900.0,0.0254,0.0286
+B - Low,6738,116164600.0,0.0538,0.0553
+C - Medium,5135,90582900.0,0.0912,0.1044
+D - High,2700,50678900.0,0.1508,0.1627
+E - Very High,956,18767100.0,0.2646,0.2755
